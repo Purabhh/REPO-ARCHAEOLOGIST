@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repo-archaeologist"
-version = "0.1.0"
+version = "0.1.1"
 description = "A CLI tool that scans git repositories to find dead code, stale files, unused dependencies, and abandoned branches."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -40,6 +40,9 @@ dev = [
 
 [project.scripts]
 repo-archaeologist = "cli:cli"
+
+[tool.setuptools]
+py-modules = ["cli", "models", "config"]
 
 [tool.setuptools.packages.find]
 where = ["."]
