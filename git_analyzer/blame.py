@@ -256,7 +256,8 @@ def identify_ownership_risks(
                 primary_owner=repo_file.primary_owner,
                 owner_concentration=repo_file.owner_concentration,
                 owner_still_active=owner_still_active,
-                decay_score=0  # Will be calculated by scorer
+                decay_score=0,  # Will be calculated by scorer
+                explanation=f"{repo_file.primary_owner} authored {int(repo_file.owner_concentration*100)}% of this file. {'Owner has not committed in 90+ days.' if not owner_still_active else 'Owner is still active.'}"
             ))
     
     return risks

@@ -99,7 +99,8 @@ def scan(repo_path, language, stale_days, branch_days, min_score, no_branches, n
             last_modified=rf.last_modified,
             reference_count=rf.reference_count,
             size_bytes=rf.size_bytes,
-            decay_score=0
+            decay_score=0,
+            explanation=f"Not touched in {rf.git_age_days} days. {rf.reference_count} files reference it."
         ) for rf in repo_files if rf.git_age_days >= stale_days
     ]
     click.echo(f"   Found {len(stale_files)} stale files (>={stale_days} days)", err=True)
@@ -341,7 +342,85 @@ def deps(repo_path, language):
 @cli.command()
 def version():
     """Show version information."""
-    click.echo("repo-archaeologist v0.1.0")
+    click.echo("repo-archaeologist v0.1.2")
+
+
+@cli.command()
+def help():
+    """Show help with all commands and options."""
+    from rich.console import Console
+    from rich.table import Table
+    from rich.panel import Panel
+    from rich.text import Text
+    
+    console = Console()
+    
+    # Header
+    console.print(Panel.fit(
+        Text("repo-archaeologist v0.1.2", style="bold white on blue"),
+        border_style="blue"
+    ))
+    console.print()
+    
+    # Commands table
+    console.print("[bold]COMMANDS[/bold]")
+    console.print()
+    
+    commands_table = Table(show_header=True, header_style="bold cyan")
+    commands_table.add_column("Command", style="green")
+    commands_table.add_column("Description")
+    
+    commands_table.add_row("scan", "Scan a repository for decay indicators")
+    commands_table.add_row("branches", "Analyze abandoned branches only")
+    commands_table.add_row("deps", "Analyze unused dependencies only")
+    commands_table.add_row("version", "Show version information")
+    commands_table.add_row("help", "Show this help message")
+    
+    console.print(commands_table)
+    console.print()
+    
+    # Scan options
+    console.print("[bold]SCAN OPTIONS[/bold]")
+    console.print()
+    
+    options_table = Table(show_header=True, header_style="bold cyan")
+    options_table.add_column("Option", style="yellow")
+    options_table.add_column("Default", style="magenta")
+    options_table.add_column("Description")
+    
+    options_table.add_row("--language, -l", "all", "Language to analyze: python, javascript, typescript, all")
+    options_table.add_row("--stale-days, -s", "180", "Days threshold for stale files")
+    options_table.add_row("--branch-days, -b", "90", "Days threshold for abandoned branches")
+    options_table.add_row("--min-score, -m", "40", "Minimum decay score to report (0-100)")
+    options_table.add_row("--no-branches", "False", "Skip branch analysis")
+    options_table.add_row("--no-deps", "False", "Skip dependency analysis")
+    options_table.add_row("--no-symbols", "False", "Skip dead symbol analysis")
+    options_table.add_row("--output, -o", "None", "Output file path for JSON/Markdown report")
+    options_table.add_row("--format, -f", "terminal", "Output format: terminal, markdown, json")
+    options_table.add_row("--deep", "False", "Enable blame on large files (slow)")
+    
+    console.print(options_table)
+    console.print()
+    
+    # Examples
+    console.print("[bold]EXAMPLES[/bold]")
+    console.print()
+    console.print("  [green]repo-archaeologist scan /path/to/repo[/green]")
+    console.print("  [dim]  # Basic scan with default options[/dim]")
+    console.print()
+    console.print("  [green]repo-archaeologist scan /path/to/repo --format json --output report.json[/green]")
+    console.print("  [dim]  # Generate JSON report for CI/CD[/dim]")
+    console.print()
+    console.print("  [green]repo-archaeologist scan /path/to/repo --language python --min-score 70[/green]")
+    console.print("  [dim]  # Scan only Python files, show high-risk findings only[/dim]")
+    console.print()
+    console.print("  [green]repo-archaeologist branches /path/to/repo --branch-days 30[/green]")
+    console.print("  [dim]  # Find branches untouched for 30+ days[/dim]")
+    console.print()
+    console.print("  [green]repo-archaeologist deps /path/to/repo[/green]")
+    console.print("  [dim]  # Analyze unused dependencies only[/dim]")
+    console.print()
+    console.print("[dim]For more details, visit: https://github.com/yourusername/repo-archaeologist[/dim]")
 
 
 if __name__ == '__main__':

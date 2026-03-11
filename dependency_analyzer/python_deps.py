@@ -262,7 +262,8 @@ def analyze_python_dependencies(
                     name=package_name,
                     declared_in=dep_file,
                     version=version_spec if version_spec else None,
-                    decay_score=0  # Will be calculated by scorer
+                    decay_score=0,  # Will be calculated by scorer
+                    explanation=f"Declared in {dep_file} but no import found in any scanned file."
                 ))
     
     return unused_dependencies

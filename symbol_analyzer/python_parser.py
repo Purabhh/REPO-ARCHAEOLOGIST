@@ -15,7 +15,7 @@ class PythonSymbolExtractor:
         self.symbol_index = defaultdict(list)
         self.file_symbols = defaultdict(list)
 
-    def extract_symbols_from_file(self, file_path: Path, content: str) -> List[Tuple[str, str]]:
+    def extract_symbols_from_file(self, file_path: Path, content: str) -> List[Tuple[str, str, int]]:
         symbols = []
         try:
             tree = ast.parse(content)
@@ -24,20 +24,20 @@ class PythonSymbolExtractor:
                     name = node.name
                     if name.startswith('_') or name.startswith('test_') or name in ('__init__', '__main__', 'main'):
                         continue
-                    symbols.append((name, 'function'))
+                    symbols.append((name, 'function', node.lineno))
                 elif isinstance(node, ast.ClassDef):
                     name = node.name
                     if name.startswith('_'):
                         continue
-                    symbols.append((name, 'class'))
+                    symbols.append((name, 'class', node.lineno))
         except (SyntaxError, UnicodeDecodeError):
             pass
         return symbols
 
     def index_file(self, file_path: Path, content: str):
         symbols = self.extract_symbols_from_file(file_path, content)
-        for symbol_name, symbol_type in symbols:
-            self.symbol_index[symbol_name].append((file_path, symbol_type))
+        for symbol_name, symbol_type, line_number in symbols:
+            self.symbol_index[symbol_name].append((file_path, symbol_type, line_number))
         self.file_symbols[file_path] = [s[0] for s in symbols]
 
     def count_references(self, file_path: Path, content: str) -> Dict[str, int]:
@@ -93,9 +93,15 @@ def analyze_python_symbols(repo_files: List[RepoFile], repo_path: Path) -> List[
     for symbol_name, locations in extractor.symbol_index.items():
         reference_count = total_references.get(symbol_name, 0)
         if reference_count == 0:
-            for file_path, symbol_type in locations:
+            for file_path, symbol_type, line_number in locations:
                 repo_file = next((rf for rf in repo_files if rf.path == file_path), None)
                 if repo_file:
+                    # Calculate age in days
+                    from datetime import datetime, timezone
+                    age_days = (datetime.now(timezone.utc) - repo_file.last_modified).days
+                    total_file_count = len([rf for rf in repo_files if rf.language == 'python'])
+                    explanation = f"Defined on line {line_number}. Searched {total_file_count} files, found 0 references. Last modified {age_days} days ago."
+                    
                     dead_symbols.append(DeadSymbol(
                         file_path=file_path,
                         symbol_name=symbol_name,
@@ -103,6 +109,8 @@ def analyze_python_symbols(repo_files: List[RepoFile], repo_path: Path) -> List[
                         last_modified=repo_file.last_modified,
                         reference_count=0,
                         decay_score=0,
+                        line_number=line_number,
+                        explanation=explanation,
                     ))
 
     return dead_symbols

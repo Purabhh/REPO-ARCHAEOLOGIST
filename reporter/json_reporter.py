@@ -38,6 +38,8 @@ def generate_json_report(report: ArchaeologyReport, min_score: int = 0) -> str:
                 "last_modified": s.last_modified.isoformat(),
                 "reference_count": s.reference_count,
                 "decay_score": s.decay_score,
+                "line_number": s.line_number,
+                "explanation": s.explanation,
             }
             for s in report.dead_symbols if s.decay_score >= min_score
         ], key=lambda x: x["decay_score"], reverse=True),
@@ -50,11 +52,12 @@ def generate_json_report(report: ArchaeologyReport, min_score: int = 0) -> str:
                 "reference_count": f.reference_count,
                 "size_bytes": f.size_bytes,
                 "decay_score": f.decay_score,
+                "explanation": f.explanation,
             }
             for f in report.stale_files if f.decay_score >= min_score
         ], key=lambda x: x["decay_score"], reverse=True),
         "unused_dependencies": sorted([
-            {"name": d.name, "declared_in": d.declared_in, "version": d.version, "decay_score": d.decay_score}
+            {"name": d.name, "declared_in": d.declared_in, "version": d.version, "decay_score": d.decay_score, "explanation": d.explanation}
             for d in report.unused_dependencies if d.decay_score >= min_score
         ], key=lambda x: x["decay_score"], reverse=True),
         "abandoned_branches": sorted([
@@ -63,6 +66,7 @@ def generate_json_report(report: ArchaeologyReport, min_score: int = 0) -> str:
                 "last_commit_date": b.last_commit_date.isoformat(),
                 "age_days": b.age_days, "commit_count": b.commit_count,
                 "is_merged": b.is_merged, "decay_score": b.decay_score,
+                "explanation": b.explanation,
             }
             for b in report.abandoned_branches if b.decay_score >= min_score
         ], key=lambda x: x["decay_score"], reverse=True),
@@ -71,6 +75,7 @@ def generate_json_report(report: ArchaeologyReport, min_score: int = 0) -> str:
                 "path": str(r.path), "primary_owner": r.primary_owner,
                 "owner_concentration": round(r.owner_concentration, 4),
                 "owner_still_active": r.owner_still_active, "decay_score": r.decay_score,
+                "explanation": r.explanation,
             }
             for r in report.ownership_risks if r.decay_score >= min_score
         ], key=lambda x: x["decay_score"], reverse=True),

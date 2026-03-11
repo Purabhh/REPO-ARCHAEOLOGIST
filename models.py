@@ -23,6 +23,8 @@ class DeadSymbol:
     last_modified: datetime
     reference_count: int  # times this symbol is called elsewhere in repo
     decay_score: int  # 0-100
+    line_number: int = 0
+    explanation: str = ""
 
 
 @dataclass
@@ -31,6 +33,7 @@ class UnusedDependency:
     declared_in: str  # "requirements.txt", "package.json", etc.
     version: str | None
     decay_score: int
+    explanation: str = ""
 
 
 @dataclass
@@ -42,6 +45,7 @@ class StaleFile:
     reference_count: int
     size_bytes: int
     decay_score: int
+    explanation: str = ""
 
 
 @dataclass
@@ -53,6 +57,7 @@ class AbandonedBranch:
     commit_count: int
     is_merged: bool
     decay_score: int
+    explanation: str = ""
 
 
 @dataclass
@@ -62,6 +67,7 @@ class OwnershipRisk:
     owner_concentration: float  # % of commits from one person
     owner_still_active: bool  # has committed in last 90 days
     decay_score: int
+    explanation: str = ""
 
 
 @dataclass

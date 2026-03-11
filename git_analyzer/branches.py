@@ -97,7 +97,8 @@ def get_abandoned_branches(
                     age_days=age_days,
                     commit_count=commit_count,
                     is_merged=is_merged,
-                    decay_score=0  # Will be calculated by scorer
+                    decay_score=0,  # Will be calculated by scorer
+                    explanation=f"Last commit {age_days} days ago. {'Not merged into main.' if not is_merged else 'Already merged.'}"
                 ))
                 
         except Exception as e:

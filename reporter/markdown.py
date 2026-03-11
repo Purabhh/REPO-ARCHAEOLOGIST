@@ -67,16 +67,16 @@ class MarkdownReporter:
         if filtered_dead_symbols:
             lines.append("## 🦴 Dead Functions/Classes")
             lines.append("")
-            lines.append("| Symbol | File | Last Modified | References | Score | Risk |")
-            lines.append("|--------|------|---------------|------------|-------|------|")
+            lines.append("| Symbol | File:Line | Last Modified | References | Score | Risk | Explanation |")
+            lines.append("|--------|-----------|---------------|------------|-------|------|-------------|")
             
             for symbol in sorted(filtered_dead_symbols, key=lambda x: x.decay_score, reverse=True):
                 last_mod = symbol.last_modified.strftime("%Y-%m-%d")
                 risk_label = get_risk_label(symbol.decay_score)
                 lines.append(
                     f"| `{symbol.symbol_name}` ({symbol.symbol_type}) | "
-                    f"`{symbol.file_path}` | {last_mod} | "
-                    f"{symbol.reference_count} | {symbol.decay_score} | {risk_label} |"
+                    f"`{symbol.file_path}:{symbol.line_number}` | {last_mod} | "
+                    f"{symbol.reference_count} | {symbol.decay_score} | {risk_label} | {symbol.explanation} |"
                 )
             lines.append("")
         
@@ -84,8 +84,8 @@ class MarkdownReporter:
         if filtered_stale_files:
             lines.append("## 📁 Stale Files")
             lines.append("")
-            lines.append("| File | Language | Age (days) | References | Size | Score | Risk |")
-            lines.append("|------|----------|------------|------------|------|-------|------|")
+            lines.append("| File | Language | Age (days) | References | Size | Score | Risk | Explanation |")
+            lines.append("|------|----------|------------|------------|------|-------|------|-------------|")
             
             for file in sorted(filtered_stale_files, key=lambda x: x.decay_score, reverse=True):
                 size_kb = file.size_bytes / 1024 if file.size_bytes >= 1024 else file.size_bytes
@@ -93,7 +93,7 @@ class MarkdownReporter:
                 risk_label = get_risk_label(file.decay_score)
                 lines.append(
                     f"| `{file.path}` | {file.language} | {file.git_age_days} | "
-                    f"{file.reference_count} | {size_str} | {file.decay_score} | {risk_label} |"
+                    f"{file.reference_count} | {size_str} | {file.decay_score} | {risk_label} | {file.explanation} |"
                 )
             lines.append("")
         
@@ -101,15 +101,15 @@ class MarkdownReporter:
         if filtered_unused_deps:
             lines.append("## 📦 Unused Dependencies")
             lines.append("")
-            lines.append("| Package | Declared In | Version | Score | Risk |")
-            lines.append("|---------|-------------|---------|-------|------|")
+            lines.append("| Package | Declared In | Version | Score | Risk | Explanation |")
+            lines.append("|---------|-------------|---------|-------|------|-------------|")
             
             for dep in sorted(filtered_unused_deps, key=lambda x: x.decay_score, reverse=True):
                 version = dep.version if dep.version else "N/A"
                 risk_label = get_risk_label(dep.decay_score)
                 lines.append(
                     f"| `{dep.name}` | `{dep.declared_in}` | `{version}` | "
-                    f"{dep.decay_score} | {risk_label} |"
+                    f"{dep.decay_score} | {risk_label} | {dep.explanation} |"
                 )
             lines.append("")
         
@@ -117,8 +117,8 @@ class MarkdownReporter:
         if filtered_abandoned_branches:
             lines.append("## 🌿 Abandoned Branches")
             lines.append("")
-            lines.append("| Branch | Type | Last Commit | Age (days) | Commits | Merged | Score | Risk |")
-            lines.append("|--------|------|-------------|------------|---------|--------|-------|------|")
+            lines.append("| Branch | Type | Last Commit | Age (days) | Commits | Merged | Score | Risk | Explanation |")
+            lines.append("|--------|------|-------------|------------|---------|--------|-------|------|-------------|")
             
             for branch in sorted(filtered_abandoned_branches, key=lambda x: x.decay_score, reverse=True):
                 branch_type = "remote" if branch.is_remote else "local"
@@ -128,7 +128,7 @@ class MarkdownReporter:
                 lines.append(
                     f"| `{branch.name}` | {branch_type} | {last_commit} | "
                     f"{branch.age_days} | {branch.commit_count} | {merged} | "
-                    f"{branch.decay_score} | {risk_label} |"
+                    f"{branch.decay_score} | {risk_label} | {branch.explanation} |"
                 )
             lines.append("")
         
@@ -136,8 +136,8 @@ class MarkdownReporter:
         if filtered_ownership_risks:
             lines.append("## 👤 Ownership Risk")
             lines.append("")
-            lines.append("| Path | Primary Owner | Concentration | Owner Active | Score | Risk |")
-            lines.append("|------|---------------|---------------|--------------|-------|------|")
+            lines.append("| Path | Primary Owner | Concentration | Owner Active | Score | Risk | Explanation |")
+            lines.append("|------|---------------|---------------|--------------|-------|------|-------------|")
             
             for risk in sorted(filtered_ownership_risks, key=lambda x: x.decay_score, reverse=True):
                 active = "✅" if risk.owner_still_active else "❌"
@@ -145,7 +145,7 @@ class MarkdownReporter:
                 risk_label = get_risk_label(risk.decay_score)
                 lines.append(
                     f"| `{risk.path}` | {risk.primary_owner} | {concentration} | "
-                    f"{active} | {risk.decay_score} | {risk_label} |"
+                    f"{active} | {risk.decay_score} | {risk_label} | {risk.explanation} |"
                 )
             lines.append("")
         

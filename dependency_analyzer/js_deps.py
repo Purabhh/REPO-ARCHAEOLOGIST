@@ -159,7 +159,8 @@ def analyze_js_dependencies(
                     name=package_name,
                     declared_in=dep_file,
                     version=version,
-                    decay_score=0  # Will be calculated by scorer
+                    decay_score=0,  # Will be calculated by scorer
+                    explanation=f"Declared in {dep_file} but no import found in any scanned file."
                 ))
         
         # Check devDependencies (with special handling for build tools)
@@ -174,7 +175,8 @@ def analyze_js_dependencies(
                     name=package_name,
                     declared_in=dep_file + " (devDependencies)",
                     version=version,
-                    decay_score=0  # Will be calculated by scorer
+                    decay_score=0,  # Will be calculated by scorer
+                    explanation=f"Declared in {dep_file} (devDependencies) but no import found in any scanned file."
                 ))
     
     return unused_dependencies

@@ -69,7 +69,7 @@ class TerminalReporter:
         self.console.print("[bold]TOP FINDINGS[/bold]  (sorted by decay score, min score: {})".format(min_score))
         self.console.print()
         
-        # Collect all findings
+        # Collect all findings with their objects
         all_findings = []
         
         # Add stale files
@@ -79,7 +79,8 @@ class TerminalReporter:
                     file.decay_score,
                     "📁",
                     str(file.path),
-                    f"Stale file: {file.git_age_days} days old, {file.reference_count} references"
+                    f"Stale file: {file.git_age_days} days old, {file.reference_count} references",
+                    file.explanation
                 ))
         
         # Add dead symbols
@@ -89,7 +90,8 @@ class TerminalReporter:
                     symbol.decay_score,
                     "🦴",
                     f"{symbol.symbol_name} ({symbol.symbol_type})",
-                    f"File: {symbol.file_path}, {symbol.reference_count} references"
+                    f"File: {symbol.file_path}:{symbol.line_number}, {symbol.reference_count} references",
+                    symbol.explanation
                 ))
         
         # Add unused dependencies
@@ -99,7 +101,8 @@ class TerminalReporter:
                     dep.decay_score,
                     "📦",
                     dep.name,
-                    f"Declared in: {dep.declared_in}"
+                    f"Declared in: {dep.declared_in}",
+                    dep.explanation
                 ))
         
         # Add abandoned branches
@@ -110,7 +113,8 @@ class TerminalReporter:
                     branch.decay_score,
                     "🌿",
                     f"{remote_prefix}{branch.name}",
-                    f"Last commit: {branch.age_days} days ago, {branch.commit_count} commits"
+                    f"Last commit: {branch.age_days} days ago, {branch.commit_count} commits",
+                    branch.explanation
                 ))
         
         # Add ownership risks
@@ -121,7 +125,8 @@ class TerminalReporter:
                     "👤",
                     str(risk.path),
                     f"Owner: {risk.primary_owner} ({risk.owner_concentration:.0%}), "
-                    f"Active: {'Yes' if risk.owner_still_active else 'No'}"
+                    f"Active: {'Yes' if risk.owner_still_active else 'No'}",
+                    risk.explanation
                 ))
         
         # Sort by score descending
@@ -129,22 +134,13 @@ class TerminalReporter:
         
         # Display top findings
         if all_findings:
-            findings_table = Table(box=None, show_header=False)
-            findings_table.add_column("Score", style="bold", width=8)
-            findings_table.add_column("Type", width=2)
-            findings_table.add_column("Name", style="cyan")
-            findings_table.add_column("Details")
-            
-            for score, icon, name, details in all_findings[:10]:  # Show top 10
+            for score, icon, name, details, explanation in all_findings[:10]:  # Show top 10
                 score_style = "green" if score < 40 else "yellow" if score < 70 else "red"
-                findings_table.add_row(
-                    f"[{score_style}]{score}[/{score_style}]",
-                    icon,
-                    name,
-                    details
-                )
-            
-            self.console.print(findings_table)
+                self.console.print(f"  [{score_style}]{score:3}[/{score_style}] {icon}  [cyan]{name}[/cyan]")
+                self.console.print(f"      [dim]{details}[/dim]")
+                if explanation:
+                    self.console.print(f"      [dim italic]{explanation}[/dim italic]")
+                self.console.print()
         else:
             self.console.print("[dim]No findings above the minimum score threshold.[/dim]")
         
